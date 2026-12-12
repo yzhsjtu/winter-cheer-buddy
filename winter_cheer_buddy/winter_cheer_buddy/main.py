@@ -101,6 +101,31 @@ def sleepy_steps() -> list[Step]:
     return steps
 
 
+class ShuffleBag:
+    """Picks items in a random order with no repeats until every item has
+    had a turn - like drawing names from a hat, then refilling the hat.
+    When the hat is refilled, the next pick is never the same as the last one."""
+
+    def __init__(self, items: list) -> None:
+        self.items = list(items)
+        self.bag: list = []
+        self.last = None
+
+    def next(self):
+        if not self.bag:
+            self.bag = random.sample(self.items, len(self.items))
+            if len(self.bag) > 1 and self.bag[-1] == self.last:
+                # The bag is used from the end, so swap to avoid a back-to-back repeat.
+                self.bag[0], self.bag[-1] = self.bag[-1], self.bag[0]
+        self.last = self.bag.pop()
+        return self.last
+
+    @property
+    def played(self) -> int:
+        """How many items have played in the current round."""
+        return len(self.items) - len(self.bag)
+
+
 ACTIONS = {
     # name: (what the badge says, emoji, how to build the steps)
     "wave": ("Waving hello", "👋", wave_steps),
@@ -166,6 +191,10 @@ class WinterCheerBuddy(ReachyMiniApp):
         status = dict(IDLE, step="Waking up…")
         status["busy"] = True
         started = time.time()
+        # Surprise Me picks moves from one hat, and every joke (from Surprise Me
+        # or the joke button) comes from another, so nothing repeats too soon.
+        surprise_moves = ShuffleBag(list(ACTIONS))
+        jokes = ShuffleBag(WINTER_JOKES)
 
         # The web server starts before run(), so the page may load before these
         # routes exist. main.js keeps retrying /status until it works.
@@ -177,20 +206,30 @@ class WinterCheerBuddy(ReachyMiniApp):
 
         @self.settings_app.post("/action/{name}")
         def do_action(name: str) -> dict:
-            if name not in ACTIONS:
+            surprise = name == "surprise"
+            if name not in ACTIONS and not surprise:
                 return {"ok": False, "message": "I don't know that one yet! 🤔"}
             with lock:
                 if status["busy"]:
                     return {"ok": False, "message": "Reachy is busy, wait a sec! ⏳"}
-                title, emoji, _ = ACTIONS[name]
+                reply: dict = {"ok": True}
+                if surprise:
+                    name = surprise_moves.next()
+                    title, emoji, _ = ACTIONS[name]
+                    count = f"{surprise_moves.played} of {len(ACTIONS)}"
+                    title = f"Surprise {count}: {title}"
+                    emoji = f"🎁{emoji}"
+                    reply["surprise"] = {"move": name, "round": count}
+                else:
+                    title, emoji, _ = ACTIONS[name]
+                if surprise or name == "joke":
+                    reply["joke"] = jokes.next()
                 status.update(
                     busy=True, action=name, title=title, emoji=emoji,
                     step="Getting ready…", step_index=0, step_count=0, chime=False,
                 )
                 actions.put(name)
-            reply = {"ok": True, "message": f"{title}! {emoji}"}
-            if name == "joke":
-                reply["joke"] = random.choice(WINTER_JOKES)
+            reply["message"] = f"{title}! {emoji}"
             return reply
 
         self.go_home(reachy_mini)

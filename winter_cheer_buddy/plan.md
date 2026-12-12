@@ -32,3 +32,7 @@ and antennas smoothly:
 ## v2 additions
 - Moves are lists of labelled steps, so the page knows exactly what Reachy is doing.
 - **Live Status badge**: Live/Offline dot, current action + step, progress bar, 🔔 while the chime plays. Polls `GET /status` every 0.3 s.
+
+## v3 additions
+- **Surprise Me** button: picks a random move + a random joke using a "shuffle bag" (names in a hat), so every move plays once before any repeats, and never twice in a row. Jokes use their own bag, shared with the Joke button.
+- Gentler snowflakes: slow fall, soft side-to-side sway, mixed sizes/shapes/softness.

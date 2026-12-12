@@ -211,6 +211,24 @@ h1 {
 .joke { background: var(--joke); }
 .sleepy { background: var(--sleepy); }
 
+.surprise {
+    grid-column: 1 / -1;
+    background: linear-gradient(120deg, var(--wave), var(--dance), var(--sleepy), var(--joke));
+    background-size: 300% 300%;
+    animation: shimmer 6s ease infinite;
+}
+
+.surprise .small {
+    font-size: 1rem;
+    font-weight: normal;
+    opacity: 0.95;
+}
+
+@keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
 #joke-box {
     margin-top: 1.5rem;
     background: #fff;
@@ -233,26 +251,39 @@ h1 {
     margin: 0.25rem 0 0;
 }
 
-/* Falling snow */
+/* Gentle falling snow: each flake falls slowly (outer span) while gently
+   swaying side to side (inner span). Sizes, speeds and sway are set in main.js. */
 #snow {
     position: fixed;
     inset: 0;
+    overflow: hidden;
     pointer-events: none;
     z-index: 0;
 }
 
 .flake {
     position: absolute;
-    top: -2rem;
-    color: #fff;
-    text-shadow: 0 0 4px rgba(29, 53, 87, 0.35);
+    top: -3rem;
     animation: fall linear infinite;
 }
 
+.flake > span {
+    display: inline-block;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(29, 53, 87, 0.3);
+    animation: sway ease-in-out infinite alternate;
+}
+
 @keyframes fall {
-    to { transform: translateY(110vh) rotate(360deg); }
+    to { transform: translateY(calc(100vh + 6rem)); }
+}
+
+@keyframes sway {
+    from { transform: translateX(calc(-1 * var(--sway))) rotate(-25deg); }
+    to { transform: translateX(var(--sway)) rotate(25deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .flake { display: none; }
+    .surprise { animation: none; }
 }

@@ -60,6 +60,10 @@ async function doAction(name) {
         const resp = await fetch(`/action/${name}`, { method: "POST" });
         const data = await resp.json();
         messageEl.textContent = data.ok ? "" : data.message;
+        if (data.surprise) {
+            document.getElementById("surprise-round").textContent =
+                `Cheer ${data.surprise.round} this round 🎉`;
+        }
         if (data.joke) {
             jokeText.textContent = data.joke;
             jokeBox.hidden = false;
@@ -71,17 +75,26 @@ async function doAction(name) {
 
 buttons.forEach((b) => b.addEventListener("click", () => doAction(b.dataset.action)));
 
-// Gentle falling snowflakes.
+// Gentle falling snowflakes: slow, soft, and swaying like real snow.
 const snow = document.getElementById("snow");
-for (let i = 0; i < 25; i++) {
-    const f = document.createElement("span");
-    f.className = "flake";
-    f.textContent = "❄";
-    f.style.left = `${Math.random() * 100}vw`;
-    f.style.fontSize = `${0.8 + Math.random() * 1.4}rem`;
-    f.style.animationDuration = `${8 + Math.random() * 10}s`;
-    f.style.animationDelay = `${-Math.random() * 18}s`;
-    snow.appendChild(f);
+const FLAKES = ["❄", "❅", "❆", "✻", "•"];
+for (let i = 0; i < 35; i++) {
+    const fall = document.createElement("span");
+    const flake = document.createElement("span");
+    const size = 0.6 + Math.random() * 1.4; // rem
+    fall.className = "flake";
+    fall.style.left = `${Math.random() * 100}vw`;
+    fall.style.fontSize = `${size}rem`;
+    fall.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+    // Bigger flakes are "closer", so they fall a bit faster.
+    const fallSeconds = 22 - size * 6 + Math.random() * 8;
+    fall.style.animationDuration = `${fallSeconds}s`;
+    fall.style.animationDelay = `${-Math.random() * fallSeconds}s`; // start mid-fall
+    flake.textContent = FLAKES[Math.floor(Math.random() * FLAKES.length)];
+    flake.style.setProperty("--sway", `${10 + Math.random() * 30}px`);
+    flake.style.animationDuration = `${2.5 + Math.random() * 3}s`;
+    fall.appendChild(flake);
+    snow.appendChild(fall);
 }
 
 setButtonsEnabled(false);
