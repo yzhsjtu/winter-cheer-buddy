@@ -1,10 +1,57 @@
-const statusEl = document.getElementById("status");
 const buttons = document.querySelectorAll(".big-btn");
 const jokeBox = document.getElementById("joke-box");
 const jokeText = document.getElementById("joke-text");
+const messageEl = document.getElementById("message");
+
+// Live Status badge parts
+const badge = document.getElementById("live-badge");
+const liveLabel = document.getElementById("live-label");
+const chimeEl = document.getElementById("chime");
+const badgeEmoji = document.getElementById("badge-emoji");
+const badgeTitle = document.getElementById("badge-title");
+const badgeStep = document.getElementById("badge-step");
+const progressBar = document.getElementById("progress-bar");
 
 function setButtonsEnabled(enabled) {
     buttons.forEach((b) => (b.disabled = !enabled));
+}
+
+function showStatus(s) {
+    badge.classList.remove("offline");
+    badge.classList.toggle("busy", s.busy);
+    liveLabel.textContent = "Live";
+    badgeEmoji.textContent = s.emoji;
+    badgeTitle.textContent = s.title;
+    badgeStep.textContent = s.step_count
+        ? `${s.step} · step ${s.step_index} of ${s.step_count}`
+        : s.step;
+    progressBar.style.width = s.step_count ? `${(100 * s.step_index) / s.step_count}%` : "0";
+    chimeEl.hidden = !(s.busy && s.chime);
+    setButtonsEnabled(!s.busy);
+}
+
+function showOffline() {
+    badge.classList.add("offline");
+    badge.classList.remove("busy");
+    liveLabel.textContent = "Offline";
+    badgeEmoji.textContent = "🙈";
+    badgeTitle.textContent = "Can't reach Reachy";
+    badgeStep.textContent = "Is the app running? Trying again…";
+    progressBar.style.width = "0";
+    chimeEl.hidden = true;
+    setButtonsEnabled(false);
+}
+
+// Ask the app what Reachy is doing, over and over, to keep the badge live.
+async function pollStatus() {
+    try {
+        const resp = await fetch("/status", { cache: "no-store" });
+        if (resp.ok) showStatus(await resp.json());
+        else showOffline();
+    } catch (e) {
+        showOffline();
+    }
+    setTimeout(pollStatus, 300);
 }
 
 async function doAction(name) {
@@ -12,37 +59,14 @@ async function doAction(name) {
     try {
         const resp = await fetch(`/action/${name}`, { method: "POST" });
         const data = await resp.json();
-        statusEl.textContent = data.message;
+        messageEl.textContent = data.ok ? "" : data.message;
         if (data.joke) {
             jokeText.textContent = data.joke;
             jokeBox.hidden = false;
         }
     } catch (e) {
-        statusEl.textContent = "Oops! Reachy can't hear us. Is the app running? 🙈";
+        messageEl.textContent = "Oops! Reachy can't hear us. 🙈";
     }
-    pollStatus();
-}
-
-// Ask the app what Reachy is doing, and turn buttons back on when it's free.
-let polling = false;
-async function pollStatus() {
-    if (polling) return;
-    polling = true;
-    while (true) {
-        try {
-            const resp = await fetch("/status");
-            if (resp.ok) {
-                const s = await resp.json();
-                statusEl.textContent = s.doing;
-                setButtonsEnabled(!s.busy);
-                if (!s.busy) break;
-            }
-        } catch (e) {
-            statusEl.textContent = "Waking up Reachy… ❄️";
-        }
-        await new Promise((r) => setTimeout(r, 500));
-    }
-    polling = false;
 }
 
 buttons.forEach((b) => b.addEventListener("click", () => doAction(b.dataset.action)));

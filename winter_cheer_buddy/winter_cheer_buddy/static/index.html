@@ -17,7 +17,23 @@
             <p class="subtitle">Press a big button and Reachy will play with you!</p>
         </header>
 
-        <div id="status" role="status" aria-live="polite">Waking up Reachy… ❄️</div>
+        <section id="live-badge" class="offline" aria-label="Live Status">
+            <div class="badge-top">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="live-label">Connecting…</span>
+                <span id="chime" hidden>🔔 Chime!</span>
+            </div>
+            <div class="badge-main">
+                <span id="badge-emoji" aria-hidden="true">❄️</span>
+                <div>
+                    <div id="badge-title" role="status" aria-live="polite">Waking up Reachy…</div>
+                    <div id="badge-step">Looking for Reachy Mini</div>
+                </div>
+            </div>
+            <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+        </section>
+
+        <div id="message" aria-live="polite"></div>
 
         <div id="buttons">
             <button class="big-btn wave" data-action="wave">

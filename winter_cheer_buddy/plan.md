@@ -27,4 +27,8 @@ and antennas smoothly:
 ## Questions (answered from the request + class rules)
 - Robot type? → **Simulation** (daemon on 127.0.0.1:8000).
 - Publish to Hugging Face? → **No**, GitHub via VS Code Source Control.
-- Sounds? → Not used (simulation has no audio test path).
+- Sounds? → **Yes (v2)**: each button plays its own winter chime (`winter_cheer_buddy/sounds/`, made by `tools/make_chimes.py`) via `media.play_sound()`, which runs in the background while Reachy moves.
+
+## v2 additions
+- Moves are lists of labelled steps, so the page knows exactly what Reachy is doing.
+- **Live Status badge**: Live/Offline dot, current action + step, progress bar, 🔔 while the chime plays. Polls `GET /status` every 0.3 s.
