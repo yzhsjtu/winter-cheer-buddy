@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Winter Cheer Buddy ⛄</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div id="snow" aria-hidden="true"></div>
+
+    <main>
+        <header>
+            <h1>⛄ Winter Cheer Buddy</h1>
+            <p class="subtitle">Press a big button and Reachy will play with you!</p>
+        </header>
+
+        <div id="status" role="status" aria-live="polite">Waking up Reachy… ❄️</div>
+
+        <div id="buttons">
+            <button class="big-btn wave" data-action="wave">
+                <span class="emoji">👋</span>Wave Hello
+            </button>
+            <button class="big-btn dance" data-action="dance">
+                <span class="emoji">💃</span>Happy Dance
+            </button>
+            <button class="big-btn joke" data-action="joke">
+                <span class="emoji">❄️</span>Tell a Winter Joke
+            </button>
+            <button class="big-btn sleepy" data-action="sleepy">
+                <span class="emoji">😴</span>Cozy Sleepy Nod
+            </button>
+        </div>
+
+        <div id="joke-box" hidden>
+            <span class="joke-label">Reachy says:</span>
+            <p id="joke-text"></p>
+        </div>
+    </main>
+
+    <script src="/static/main.js"></script>
+</body>
+
+</html>
